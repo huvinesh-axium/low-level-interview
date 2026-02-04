@@ -1,0 +1,27 @@
+# Generated test data
+*.bin
+
+# Rust
+target/
+Cargo.lock
+
+# C++
+build/
+cmake-build-*/
+*.o
+*.a
+*.so
+*.dylib
+
+# SQLite databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
