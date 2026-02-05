@@ -20,6 +20,48 @@ Low-level systems interview focused on binary protocol parsing, endianness handl
 4. Write your solution in `solution/`
 5. See `docs/PROBLEM.md` for full specification
 
+## Language Options
+
+You may implement your solution in **Rust** or **C++**. Both are well-suited for this low-level systems task.
+
+### Rust
+
+```bash
+cd solution
+cargo init --name telemetry_ingester
+cargo add rusqlite byteorder  # Recommended dependencies
+cargo build --release
+./target/release/telemetry_ingester --input ../test.bin --db telemetry.db
+```
+
+### C++
+
+```bash
+cd solution
+```
+
+**Linux/macOS (g++ or clang++):**
+```bash
+g++ -std=c++17 -O2 -o telemetry_ingester main.cpp -lsqlite3
+./telemetry_ingester --input ../test.bin --db telemetry.db
+```
+
+**Windows (MSVC):**
+```powershell
+cl /std:c++17 /O2 main.cpp /link sqlite3.lib
+.\telemetry_ingester.exe --input ..\test.bin --db telemetry.db
+```
+
+**SQLite installation:**
+| OS | Command |
+|----|---------|
+| Ubuntu/Debian | `sudo apt install libsqlite3-dev` |
+| macOS | `brew install sqlite` |
+| Windows | Download from [sqlite.org](https://www.sqlite.org/download.html) or use vcpkg: `vcpkg install sqlite3` |
+
+**Recommended libraries:**
+- For structured binary parsing, use `<cstring>` with `memcpy` or a library like [cereal](https://uscilab.github.io/cereal/)
+
 ## Setup
 
 ### 1. Build the generator
