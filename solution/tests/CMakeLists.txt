@@ -1,5 +1,5 @@
 # ===unit tests===
-include(${CMAKE_CURRENT_LIST_DIR}/../gtest.cmake)
+include(gtest)
 
 add_executable(packet_unit_test packet_unit_test.cpp)
 target_link_libraries(packet_unit_test PRIVATE GTest::gtest_main telemetry_core)
@@ -9,7 +9,7 @@ include(GoogleTest)
 gtest_discover_tests(packet_unit_test)
 
 # ===performance tests===
-include(${CMAKE_CURRENT_LIST_DIR}/../nanobench.cmake)
+include(nanobench)
 
 add_executable(packet_perf_test packet_perf_test.cpp)
 target_link_libraries(packet_perf_test PRIVATE telemetry_core)

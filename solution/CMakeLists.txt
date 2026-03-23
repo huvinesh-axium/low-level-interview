@@ -8,10 +8,11 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/bin")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/lib")
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/lib")
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 option(TELEMETRY_FETCH_SQLITE "Fetch SQLite when not found on the system." ON)
 
-include(${CMAKE_CURRENT_SOURCE_DIR}/sqlite.cmake)
+include(sqlite)
 
 add_library(telemetry_core telemetry.cpp)
 target_link_libraries(telemetry_core PUBLIC SQLite::SQLite3)
