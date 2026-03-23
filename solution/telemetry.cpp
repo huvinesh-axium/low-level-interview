@@ -98,7 +98,8 @@ ParseError validatePacket(const uint8_t* buf, bool is_little_endian,
 
 namespace reader {
 
-std::vector<Packet> readPackets(const std::string& path, bool is_little_endian) {
+std::vector<Packet> readPackets(const std::string& path, bool is_little_endian,
+                                ReadStats& stats) {
   std::ifstream file(path, std::ios::binary);
   if (!file) {
     throw std::runtime_error("cannot open file: " + path);
@@ -116,12 +117,20 @@ std::vector<Packet> readPackets(const std::string& path, bool is_little_endian) 
       std::cerr << "offset " << offset << ": skipping packet - "
                 << parseErrorStr(err) << "\n";
 #endif
+      switch (err) {
+        case ParseError::BadMagic:    ++stats.skipped_bad_magic;    break;
+        case ParseError::BadVersion:  ++stats.skipped_bad_version;  break;
+        case ParseError::BadChecksum: ++stats.skipped_bad_checksum; break;
+        case ParseError::BadSensorId: ++stats.skipped_bad_sensor;   break;
+        case ParseError::BadValue:    ++stats.skipped_bad_value;    break;
+        default: break;
+      }
+      offset += sizeof(Packet);
       continue;
     }
     packets.push_back(pkt);
-#ifdef DEBUG
+    ++stats.processed;
     offset += sizeof(Packet);
-#endif
   }
 
   return packets;

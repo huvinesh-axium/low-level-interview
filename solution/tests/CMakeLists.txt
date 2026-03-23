@@ -17,3 +17,6 @@ target_include_directories(packet_perf_test PRIVATE
   ${CMAKE_SOURCE_DIR}
   ${NANOBENCH_INCLUDE_DIR}
 )
+target_compile_definitions(packet_perf_test PRIVATE
+  RESULTS_DIR="${CMAKE_SOURCE_DIR}/results"
+)
