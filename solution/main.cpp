@@ -12,7 +12,6 @@ using Ms = std::chrono::duration<double, std::milli>;
 
 namespace
 {
-
   struct CliArgs
   {
     std::string input_path;
@@ -76,6 +75,7 @@ int main(int argc, char *argv[])
   }
 
   telemetry::ReadStats stats{0};
+  const auto t_total_start = Clock::now();
   const auto t_read_start = Clock::now();
   bool is_little_endian = telemetry::isLittleEndianRuntime();
   auto packets = telemetry::reader::readPackets(args.input_path, is_little_endian, stats);
@@ -88,12 +88,13 @@ int main(int argc, char *argv[])
     return 1;
   }
 
+  telemetry::writer::createTable(db);
   const auto t_store_start = Clock::now();
   telemetry::writer::storePackets(db, packets);
   const double store_ms = Ms(Clock::now() - t_store_start).count();
   sqlite3_close(db);
 
-  const double total_ms = read_ms + store_ms;
+  const double total_ms = Ms(Clock::now() - t_total_start).count();
   const double packets_per_sec = packets.size() / (total_ms / 1000.0);
 
   std::cout << "# Running on a " << (is_little_endian ? "little" : "big") << "-endian machine\n";
@@ -105,9 +106,9 @@ int main(int argc, char *argv[])
   std::cout << "# Skipped (invalid sensor): " << fmt(stats.skipped_bad_sensor) << "\n";
   std::cout << "# Skipped (invalid value): " << fmt(stats.skipped_bad_value) << "\n";
   std::cout << std::fixed << std::setprecision(1);
-  std::cout << "# Read+parse time: " << (read_ms / 1000.0) << "s\n";
-  std::cout << "# SQLite write time: " << (store_ms / 1000.0) << "s\n";
-  std::cout << "# Total time: " << (total_ms / 1000.0) << "s\n";
+  std::cout << "# Read+parse time: " << read_ms << "ms\n";
+  std::cout << "# SQLite write time: " << store_ms << "ms\n";
+  std::cout << "# Total time: " << total_ms << "ms\n";
   std::cout << "# Rate: " << fmt(static_cast<size_t>(packets_per_sec)) << " packets/sec\n";
 
   return 0;
