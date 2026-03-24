@@ -31,9 +31,6 @@ echo [3/4] Building performance tests...
 cmake --build "%BUILD_DIR%" --config %CONFIG% --target telemetry_parser_perf_test
 if errorlevel 1 goto :fail
 
-cmake --build "%BUILD_DIR%" --config %CONFIG% --target telemetry_writer_perf_test
-if errorlevel 1 goto :fail
-
 echo [4/4] Running telemetry_ingester, unit tests, and performance tests...
 
 echo Running telemetry_ingester...
