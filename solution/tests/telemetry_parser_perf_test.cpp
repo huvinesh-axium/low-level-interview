@@ -7,12 +7,12 @@
 #define ANKERL_NANOBENCH_IMPLEMENT
 #include <nanobench.h>
 
-#include "../telemetrycore.h"
+#include "../telemetry.h"
 
 namespace {
 
 template <typename T>
-void write_le(std::array<uint8_t, sizeof(telemetrycore::Packet)>& buf,
+void write_le(std::array<uint8_t, sizeof(telemetry::Packet)>& buf,
               size_t offset, T value) {
   for (size_t i = 0; i < sizeof(T); ++i) {
     buf[offset + i] = static_cast<uint8_t>(
@@ -20,11 +20,11 @@ void write_le(std::array<uint8_t, sizeof(telemetrycore::Packet)>& buf,
   }
 }
 
-std::array<uint8_t, sizeof(telemetrycore::Packet)> make_valid_packet_bytes(
+std::array<uint8_t, sizeof(telemetry::Packet)> make_valid_packet_bytes(
     uint64_t timestamp, uint16_t sensor_id, float value) {
-  std::array<uint8_t, sizeof(telemetrycore::Packet)> buf{};
-  write_le<uint32_t>(buf, 0, telemetrycore::kMagic);
-  buf[4] = telemetrycore::kVersion;
+  std::array<uint8_t, sizeof(telemetry::Packet)> buf{};
+  write_le<uint32_t>(buf, 0, telemetry::kMagic);
+  buf[4] = telemetry::kVersion;
   write_le<uint64_t>(buf, 5, timestamp);
   write_le<uint16_t>(buf, 13, sensor_id);
 
@@ -33,10 +33,10 @@ std::array<uint8_t, sizeof(telemetrycore::Packet)> make_valid_packet_bytes(
   write_le<uint32_t>(buf, 15, raw_value);
 
   uint8_t checksum = 0;
-  for (size_t i = 0; i < sizeof(telemetrycore::Packet) - 1; ++i) {
+  for (size_t i = 0; i < sizeof(telemetry::Packet) - 1; ++i) {
     checksum ^= buf[i];
   }
-  buf[sizeof(telemetrycore::Packet) - 1] = checksum;
+  buf[sizeof(telemetry::Packet) - 1] = checksum;
   return buf;
 }
 
@@ -44,7 +44,7 @@ std::array<uint8_t, sizeof(telemetrycore::Packet)> make_valid_packet_bytes(
 
 int main() {
   constexpr size_t kPacketCount = 50000;
-  std::vector<std::array<uint8_t, sizeof(telemetrycore::Packet)>> packets;
+  std::vector<std::array<uint8_t, sizeof(telemetry::Packet)>> packets;
   packets.reserve(kPacketCount);
 
   for (size_t i = 0; i < kPacketCount; ++i) {
@@ -54,11 +54,11 @@ int main() {
 
   ankerl::nanobench::Bench bench;
   bench.minEpochIterations(20).run("telemetry_core_v2::parsePacket x 50k", [&] {
-    telemetrycore::ReadStats stats{};
-    telemetrycore::TelemetryParser parser(/*is_little_endian=*/true);
+    telemetry::ReadStats stats{};
+    telemetry::TelemetryParser parser(/*is_little_endian=*/true);
 
     for (const auto& raw : packets) {
-      telemetrycore::Packet pkt{};
+      telemetry::Packet pkt{};
       std::memcpy(&pkt, raw.data(), sizeof(pkt));
       ankerl::nanobench::doNotOptimizeAway(parser.parsePacket(&pkt, stats));
     }

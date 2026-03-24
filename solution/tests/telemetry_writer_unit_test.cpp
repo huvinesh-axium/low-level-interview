@@ -8,7 +8,7 @@
 
 #include <sqlite3.h>
 
-#include "../telemetrycore.h"
+#include "../telemetry.h"
 
 namespace {
 
@@ -18,8 +18,8 @@ std::filesystem::path make_db_path(const char* prefix) {
          (std::string(prefix) + "_" + std::to_string(now) + ".db");
 }
 
-bool wait_for_state(telemetrycore::TelemetryWriter& writer,
-                    telemetrycore::TelemetryWriter::State expected,
+bool wait_for_state(telemetry::TelemetryWriter& writer,
+                    telemetry::TelemetryWriter::State expected,
                     std::chrono::milliseconds timeout) {
   const auto deadline = std::chrono::steady_clock::now() + timeout;
   while (std::chrono::steady_clock::now() < deadline) {
@@ -51,17 +51,17 @@ size_t count_rows(const std::filesystem::path& db_path) {
   return rows;
 }
 
-telemetrycore::Packet make_packet(uint64_t ts, uint16_t sensor_id, float value) {
-  telemetrycore::Packet pkt{};
-  pkt.magic = telemetrycore::kMagic;
-  pkt.version = telemetrycore::kVersion;
+telemetry::Packet make_packet(uint64_t ts, uint16_t sensor_id, float value) {
+  telemetry::Packet pkt{};
+  pkt.magic = telemetry::kMagic;
+  pkt.version = telemetry::kVersion;
   pkt.timestamp = ts;
   pkt.sensor_id = sensor_id;
   pkt.value = value;
 
   uint8_t checksum = 0;
   auto* bytes = reinterpret_cast<const uint8_t*>(&pkt);
-  for (size_t i = 0; i < sizeof(telemetrycore::Packet) - 1; ++i) {
+  for (size_t i = 0; i < sizeof(telemetry::Packet) - 1; ++i) {
     checksum ^= bytes[i];
   }
   pkt.checksum = checksum;
@@ -70,28 +70,28 @@ telemetrycore::Packet make_packet(uint64_t ts, uint16_t sensor_id, float value) 
 
 }  // namespace
 
-TEST(TelemetryCoreWriterTest, StartAndStopTransitionToExpectedStates) {
-  const auto db_path = make_db_path("telemetrycore_writer_state");
+TEST(telemetryWriterTest, StartAndStopTransitionToExpectedStates) {
+  const auto db_path = make_db_path("telemetry_writer_state");
   std::filesystem::remove(db_path);
 
-  telemetrycore::TelemetryWriter writer(db_path.string());
+  telemetry::TelemetryWriter writer(db_path.string());
   EXPECT_TRUE(writer.start());
-  EXPECT_TRUE(wait_for_state(writer, telemetrycore::TelemetryWriter::State::Running,
+  EXPECT_TRUE(wait_for_state(writer, telemetry::TelemetryWriter::State::Running,
                              std::chrono::milliseconds(2000)));
-  EXPECT_EQ(writer.getState(), telemetrycore::TelemetryWriter::State::Running);
+  EXPECT_EQ(writer.getState(), telemetry::TelemetryWriter::State::Running);
   EXPECT_TRUE(writer.stop());
-  EXPECT_EQ(writer.getState(), telemetrycore::TelemetryWriter::State::Stopped);
+  EXPECT_EQ(writer.getState(), telemetry::TelemetryWriter::State::Stopped);
 
   std::filesystem::remove(db_path);
 }
 
-TEST(TelemetryCoreWriterTest, WritesPacketsToSQLite) {
-  const auto db_path = make_db_path("telemetrycore_writer_insert");
+TEST(telemetryWriterTest, WritesPacketsToSQLite) {
+  const auto db_path = make_db_path("telemetry_writer_insert");
   std::filesystem::remove(db_path);
 
-  telemetrycore::TelemetryWriter writer(db_path.string());
+  telemetry::TelemetryWriter writer(db_path.string());
   ASSERT_TRUE(writer.start());
-  ASSERT_TRUE(wait_for_state(writer, telemetrycore::TelemetryWriter::State::Running,
+  ASSERT_TRUE(wait_for_state(writer, telemetry::TelemetryWriter::State::Running,
                              std::chrono::milliseconds(2000)));
 
   constexpr size_t kPacketCount = 100;

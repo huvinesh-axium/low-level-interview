@@ -18,27 +18,20 @@ echo [1/4] Building telemetry_ingester...
 cmake --build "%BUILD_DIR%" --config %CONFIG% --target telemetry_ingester
 if errorlevel 1 goto :fail
 
-echo [2/4] Building unit tests...
-cmake --build "%BUILD_DIR%" --config %CONFIG% --target packet_unit_test
-if errorlevel 1 goto :fail
-
 cmake --build "%BUILD_DIR%" --config %CONFIG% --target lockfreequeue_unit_test
 if errorlevel 1 goto :fail
 
-cmake --build "%BUILD_DIR%" --config %CONFIG% --target telemetrycore_v2_unit_test
+cmake --build "%BUILD_DIR%" --config %CONFIG% --target telemetry_parser_unit_test
 if errorlevel 1 goto :fail
 
-cmake --build "%BUILD_DIR%" --config %CONFIG% --target telemetrycore_writer_unit_test
+cmake --build "%BUILD_DIR%" --config %CONFIG% --target telemetry_writer_unit_test
 if errorlevel 1 goto :fail
 
 echo [3/4] Building performance tests...
-cmake --build "%BUILD_DIR%" --config %CONFIG% --target packet_perf_test
+cmake --build "%BUILD_DIR%" --config %CONFIG% --target telemetry_parser_perf_test
 if errorlevel 1 goto :fail
 
-cmake --build "%BUILD_DIR%" --config %CONFIG% --target telemetrycore_v2_perf_test
-if errorlevel 1 goto :fail
-
-cmake --build "%BUILD_DIR%" --config %CONFIG% --target telemetrycore_writer_perf_test
+cmake --build "%BUILD_DIR%" --config %CONFIG% --target telemetry_writer_perf_test
 if errorlevel 1 goto :fail
 
 echo [4/4] Running telemetry_ingester, unit tests, and performance tests...
@@ -47,32 +40,12 @@ echo Running telemetry_ingester...
 "%ROOT%\bin\%CONFIG%\telemetry_ingester.exe" --input "%TEST_INPUT%" --db "%TEST_DB%"
 if errorlevel 1 goto :fail
 
-echo Running packet_unit_test...
-"%ROOT%\bin\%CONFIG%\packet_unit_test.exe"
+echo Running unit tests...
+ctest --test-dir "%BUILD_DIR%" 
 if errorlevel 1 goto :fail
 
-echo Running lockfreequeue_unit_test...
-"%ROOT%\bin\%CONFIG%\lockfreequeue_unit_test.exe"
-if errorlevel 1 goto :fail
-
-echo Running telemetrycore_v2_unit_test...
-"%ROOT%\bin\%CONFIG%\telemetrycore_v2_unit_test.exe"
-if errorlevel 1 goto :fail
-
-echo Running telemetrycore_writer_unit_test...
-"%ROOT%\bin\%CONFIG%\telemetrycore_writer_unit_test.exe"
-if errorlevel 1 goto :fail
-
-echo Running packet_perf_test...
-"%ROOT%\bin\%CONFIG%\packet_perf_test.exe"
-if errorlevel 1 goto :fail
-
-echo Running telemetrycore_v2_perf_test...
-"%ROOT%\bin\%CONFIG%\telemetrycore_v2_perf_test.exe"
-if errorlevel 1 goto :fail
-
-echo Running telemetrycore_writer_perf_test...
-"%ROOT%\bin\%CONFIG%\telemetrycore_writer_perf_test.exe"
+echo Running telemetry_parser_perf_test...
+"%ROOT%\bin\%CONFIG%\telemetry_parser_perf_test.exe"
 if errorlevel 1 goto :fail
 
 echo.

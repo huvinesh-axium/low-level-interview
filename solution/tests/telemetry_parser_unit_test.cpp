@@ -27,9 +27,9 @@ void write_be(std::array<uint8_t, sizeof(telemetry::Packet)>& buf,
   }
 }
 
-std::array<uint8_t, sizeof(telemetry::Packet)> make_valid_packet_bytes() {
+std::array<uint8_t, sizeof(telemetry::Packet)>
+make_valid_packet_bytes_le() {
   std::array<uint8_t, sizeof(telemetry::Packet)> buf{};
-
   write_le<uint32_t>(buf, 0, telemetry::kMagic);
   buf[4] = telemetry::kVersion;
   write_le<uint64_t>(buf, 5, 1711000000123ULL);
@@ -37,7 +37,6 @@ std::array<uint8_t, sizeof(telemetry::Packet)> make_valid_packet_bytes() {
 
   const float value = 12.5f;
   uint32_t raw_value = 0;
-  static_assert(sizeof(raw_value) == sizeof(value), "float size mismatch");
   std::memcpy(&raw_value, &value, sizeof(value));
   write_le<uint32_t>(buf, 15, raw_value);
 
@@ -46,14 +45,12 @@ std::array<uint8_t, sizeof(telemetry::Packet)> make_valid_packet_bytes() {
     checksum ^= buf[i];
   }
   buf[sizeof(telemetry::Packet) - 1] = checksum;
-
   return buf;
 }
 
 std::array<uint8_t, sizeof(telemetry::Packet)>
-make_valid_packet_bytes_for_big_endian_emulation() {
+make_valid_packet_bytes_be() {
   std::array<uint8_t, sizeof(telemetry::Packet)> buf{};
-
   write_be<uint32_t>(buf, 0, telemetry::kMagic);
   buf[4] = telemetry::kVersion;
   write_be<uint64_t>(buf, 5, 1711000000123ULL);
@@ -69,42 +66,59 @@ make_valid_packet_bytes_for_big_endian_emulation() {
     checksum ^= buf[i];
   }
   buf[sizeof(telemetry::Packet) - 1] = checksum;
-
   return buf;
 }
 
 }  // namespace
 
-TEST(PacketValidationTest, AcceptsValidPacket) {
-  auto buf = make_valid_packet_bytes();
-
+TEST(telemetryV2ParserTest, AcceptsValidLittleEndianPacket) {
+  auto raw = make_valid_packet_bytes_le();
   telemetry::Packet pkt{};
-  auto err = telemetry::parser::validatePacket(buf.data(), true, pkt);
+  std::memcpy(&pkt, raw.data(), sizeof(pkt));
 
-  EXPECT_EQ(err, telemetry::ParseError::NoError);
+  telemetry::ReadStats stats{};
+  telemetry::TelemetryParser parser(/*is_little_endian=*/true);
+  const bool ok = parser.parsePacket(&pkt, stats);
+
+  EXPECT_TRUE(ok);
+  EXPECT_EQ(stats.processed, 1u);
+  EXPECT_EQ(stats.skippedBadMagic, 0u);
+  EXPECT_EQ(stats.skippedBadVersion, 0u);
+  EXPECT_EQ(stats.skippedBadChecksum, 0u);
+  EXPECT_EQ(stats.skippedBadSensor, 0u);
+  EXPECT_EQ(stats.skippedBadValue, 0u);
   EXPECT_EQ(pkt.magic, telemetry::kMagic);
   EXPECT_EQ(pkt.version, telemetry::kVersion);
   EXPECT_EQ(pkt.sensor_id, 42);
   EXPECT_FLOAT_EQ(pkt.value, 12.5f);
 }
 
-TEST(PacketValidationTest, RejectsBadChecksum) {
-  auto buf = make_valid_packet_bytes();
-  buf[sizeof(telemetry::Packet) - 1] ^= 0x1u;
-
+TEST(telemetryV2ParserTest, RejectsBadChecksum) {
+  auto raw = make_valid_packet_bytes_le();
+  raw[sizeof(telemetry::Packet) - 1] ^= 0x1u;
   telemetry::Packet pkt{};
-  auto err = telemetry::parser::validatePacket(buf.data(), true, pkt);
+  std::memcpy(&pkt, raw.data(), sizeof(pkt));
 
-  EXPECT_EQ(err, telemetry::ParseError::BadChecksum);
+  telemetry::ReadStats stats{};
+  telemetry::TelemetryParser parser(/*is_little_endian=*/true);
+  const bool ok = parser.parsePacket(&pkt, stats);
+
+  EXPECT_FALSE(ok);
+  EXPECT_EQ(stats.processed, 0u);
+  EXPECT_EQ(stats.skippedBadChecksum, 1u);
 }
 
-TEST(PacketValidationTest, AcceptsValidPacketOnBigEndianHost) {
-  auto buf = make_valid_packet_bytes_for_big_endian_emulation();
-
+TEST(telemetryV2ParserTest, AcceptsValidPacketOnBigEndianHostEmulation) {
+  auto raw = make_valid_packet_bytes_be();
   telemetry::Packet pkt{};
-  auto err = telemetry::parser::validatePacket(buf.data(), false, pkt);
+  std::memcpy(&pkt, raw.data(), sizeof(pkt));
 
-  EXPECT_EQ(err, telemetry::ParseError::NoError);
+  telemetry::ReadStats stats{};
+  telemetry::TelemetryParser parser(/*is_little_endian=*/false);
+  const bool ok = parser.parsePacket(&pkt, stats);
+
+  EXPECT_TRUE(ok);
+  EXPECT_EQ(stats.processed, 1u);
   EXPECT_EQ(pkt.magic, telemetry::kMagic);
   EXPECT_EQ(pkt.version, telemetry::kVersion);
   EXPECT_EQ(pkt.sensor_id, 42);
