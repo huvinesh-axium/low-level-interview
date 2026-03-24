@@ -18,6 +18,11 @@ add_library(telemetry_core telemetry.cpp)
 target_link_libraries(telemetry_core PUBLIC SQLite::SQLite3)
 target_include_directories(telemetry_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
+# ==== Telemetry Core V2 Library ====
+add_library(telemetry_core_v2 telemetrycore.cpp)
+target_link_libraries(telemetry_core_v2 PUBLIC SQLite::SQLite3)
+target_include_directories(telemetry_core_v2 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
 #==== Telemetry Ingester Executable ====
 add_executable(telemetry_ingester main.cpp)
 target_link_libraries(telemetry_ingester PRIVATE telemetry_core)
