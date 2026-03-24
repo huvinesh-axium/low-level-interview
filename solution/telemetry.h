@@ -56,7 +56,7 @@ namespace telemetry
 
   namespace parser
   {
-    ParseError validatePacket(const uint8_t *buf, bool is_little_endian, Packet &pkt);
+    ParseError parsePacket(const uint8_t *buf, bool is_little_endian, Packet &pkt);
   }
 
   namespace reader

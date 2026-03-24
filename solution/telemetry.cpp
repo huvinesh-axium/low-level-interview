@@ -49,10 +49,8 @@ namespace telemetry
   namespace parser
   {
 
-    ParseError validatePacket(const uint8_t *buf, bool is_little_endian,
-                              Packet &pkt)
-    {
-      copyDataEndianness(reinterpret_cast<const Packet *>(buf), pkt,
+ParseError parsePacket(const uint8_t* buf, bool is_little_endian, Packet& pkt) {
+  copyDataEndianness(reinterpret_cast<const Packet*>(buf), pkt,
                          is_little_endian);
 
       if (pkt.magic != kMagic)

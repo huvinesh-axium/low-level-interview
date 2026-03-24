@@ -79,7 +79,7 @@ TEST(PacketValidationTest, AcceptsValidPacket) {
   auto buf = make_valid_packet_bytes();
 
   telemetry::Packet pkt{};
-  auto err = telemetry::parser::validatePacket(buf.data(), true, pkt);
+  auto err = telemetry::parser::parsePacket(buf.data(), true, pkt);
 
   EXPECT_EQ(err, telemetry::ParseError::NoError);
   EXPECT_EQ(pkt.magic, telemetry::kMagic);
@@ -93,7 +93,7 @@ TEST(PacketValidationTest, RejectsBadChecksum) {
   buf[sizeof(telemetry::Packet) - 1] ^= 0x1u;
 
   telemetry::Packet pkt{};
-  auto err = telemetry::parser::validatePacket(buf.data(), true, pkt);
+  auto err = telemetry::parser::parsePacket(buf.data(), true, pkt);
 
   EXPECT_EQ(err, telemetry::ParseError::BadChecksum);
 }
@@ -102,7 +102,7 @@ TEST(PacketValidationTest, AcceptsValidPacketOnBigEndianHost) {
   auto buf = make_valid_packet_bytes_for_big_endian_emulation();
 
   telemetry::Packet pkt{};
-  auto err = telemetry::parser::validatePacket(buf.data(), false, pkt);
+  auto err = telemetry::parser::parsePacket(buf.data(), false, pkt);
 
   EXPECT_EQ(err, telemetry::ParseError::NoError);
   EXPECT_EQ(pkt.magic, telemetry::kMagic);
