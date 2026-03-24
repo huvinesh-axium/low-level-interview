@@ -82,11 +82,11 @@ TEST(TelemetryCoreV2ParserTest, AcceptsValidLittleEndianPacket) {
 
   EXPECT_TRUE(ok);
   EXPECT_EQ(stats.processed, 1u);
-  EXPECT_EQ(stats.skipped_bad_magic, 0u);
-  EXPECT_EQ(stats.skipped_bad_version, 0u);
-  EXPECT_EQ(stats.skipped_bad_checksum, 0u);
-  EXPECT_EQ(stats.skipped_bad_sensor, 0u);
-  EXPECT_EQ(stats.skipped_bad_value, 0u);
+  EXPECT_EQ(stats.skippedBadMagic, 0u);
+  EXPECT_EQ(stats.skippedBadVersion, 0u);
+  EXPECT_EQ(stats.skippedBadChecksum, 0u);
+  EXPECT_EQ(stats.skippedBadSensor, 0u);
+  EXPECT_EQ(stats.skippedBadValue, 0u);
   EXPECT_EQ(pkt.magic, telemetrycore::kMagic);
   EXPECT_EQ(pkt.version, telemetrycore::kVersion);
   EXPECT_EQ(pkt.sensor_id, 42);
@@ -105,7 +105,7 @@ TEST(TelemetryCoreV2ParserTest, RejectsBadChecksum) {
 
   EXPECT_FALSE(ok);
   EXPECT_EQ(stats.processed, 0u);
-  EXPECT_EQ(stats.skipped_bad_checksum, 1u);
+  EXPECT_EQ(stats.skippedBadChecksum, 1u);
 }
 
 TEST(TelemetryCoreV2ParserTest, AcceptsValidPacketOnBigEndianHostEmulation) {

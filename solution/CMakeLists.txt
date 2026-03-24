@@ -4,6 +4,12 @@ project(telemetry_ingester)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+if (MSVC)
+  add_compile_options("$<$<CONFIG:Release>:/O2>")
+else()
+  add_compile_options("$<$<CONFIG:Release>:-O2>")
+endif()
+
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/bin")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/lib")
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/lib")
@@ -25,7 +31,7 @@ target_include_directories(telemetry_core_v2 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 #==== Telemetry Ingester Executable ====
 add_executable(telemetry_ingester main.cpp)
-target_link_libraries(telemetry_ingester PRIVATE telemetry_core)
+target_link_libraries(telemetry_ingester PRIVATE telemetry_core telemetry_core_v2)
 target_compile_definitions(telemetry_ingester PRIVATE
   RESULTS_DIR="${CMAKE_SOURCE_DIR}/results"
 )

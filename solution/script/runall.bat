@@ -28,11 +28,17 @@ if errorlevel 1 goto :fail
 cmake --build "%BUILD_DIR%" --config %CONFIG% --target telemetrycore_v2_unit_test
 if errorlevel 1 goto :fail
 
+cmake --build "%BUILD_DIR%" --config %CONFIG% --target telemetrycore_writer_unit_test
+if errorlevel 1 goto :fail
+
 echo [3/4] Building performance tests...
 cmake --build "%BUILD_DIR%" --config %CONFIG% --target packet_perf_test
 if errorlevel 1 goto :fail
 
 cmake --build "%BUILD_DIR%" --config %CONFIG% --target telemetrycore_v2_perf_test
+if errorlevel 1 goto :fail
+
+cmake --build "%BUILD_DIR%" --config %CONFIG% --target telemetrycore_writer_perf_test
 if errorlevel 1 goto :fail
 
 echo [4/4] Running telemetry_ingester, unit tests, and performance tests...
@@ -53,12 +59,20 @@ echo Running telemetrycore_v2_unit_test...
 "%ROOT%\bin\%CONFIG%\telemetrycore_v2_unit_test.exe"
 if errorlevel 1 goto :fail
 
+echo Running telemetrycore_writer_unit_test...
+"%ROOT%\bin\%CONFIG%\telemetrycore_writer_unit_test.exe"
+if errorlevel 1 goto :fail
+
 echo Running packet_perf_test...
 "%ROOT%\bin\%CONFIG%\packet_perf_test.exe"
 if errorlevel 1 goto :fail
 
 echo Running telemetrycore_v2_perf_test...
 "%ROOT%\bin\%CONFIG%\telemetrycore_v2_perf_test.exe"
+if errorlevel 1 goto :fail
+
+echo Running telemetrycore_writer_perf_test...
+"%ROOT%\bin\%CONFIG%\telemetrycore_writer_perf_test.exe"
 if errorlevel 1 goto :fail
 
 echo.
