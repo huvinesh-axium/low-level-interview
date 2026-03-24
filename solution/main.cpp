@@ -57,24 +57,26 @@ std::string fmt(size_t n) {
 inline int runTelemetry(const CliArgs& args) {
   const auto t_total_start = Clock::now();
   telemetry::ReadStats stats{0};
+  bool is_little_endian = telemetry::isLittleEndianRuntime();
 
   const auto t_read_start = Clock::now();
-  bool is_little_endian = telemetry::isLittleEndianRuntime();
   auto packets =
       telemetry::reader::readPackets(args.input_path, is_little_endian, stats);
   const double read_ms = Ms(Clock::now() - t_read_start).count();
 
   const auto t_store_start = Clock::now();
-  sqlite3* db = nullptr;
-  if (sqlite3_open(args.db_path.c_str(), &db) != SQLITE_OK) {
-    std::cerr << "cannot open db: " << sqlite3_errmsg(db) << "\n";
+  telemetry::writer writer;
+  if(!writer.initialize(args.db_path.c_str())) {
+    std::cerr << "failed to initialize database\n";
     return 1;
   }
 
-  telemetry::writer::createTable(db);
-  telemetry::writer::storePackets(db, packets);
+  if (!writer.storePackets(packets)) {
+    std::cerr << "failed to store packets\n";
+    return 1;
+  }
+  
   const double store_ms = Ms(Clock::now() - t_store_start).count();
-  sqlite3_close(db);
 
   const double total_ms = Ms(Clock::now() - t_total_start).count();
   auto totalProcessed = stats.processed + stats.skipped_bad_magic +
