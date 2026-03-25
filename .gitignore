@@ -25,3 +25,9 @@ cmake-build-*/
 *.swp
 *.swo
 .DS_Store
+
+# Add on
+build/
+bin/
+lib/
+results/
